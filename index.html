@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UAE 세금 정책 대화형 가이드</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral (Beige, Slate, Soft Teal) -->
+    <!-- Application Structure Plan: The application is designed around a user-centric, role-based architecture. Instead of a linear report, it starts with a direct answer to the core question and then prompts users to select their profile ('Individual', 'Freelancer', 'Corporation'). This choice dynamically displays only the relevant information, creating a personalized and efficient user flow. This structure was chosen because the source report contains details pertinent to very different groups; a one-size-fits-all presentation would be inefficient. This interactive filtering approach significantly improves usability and comprehension by cutting through complexity to deliver tailored insights. -->
+    <!-- Visualization & Content Choices: 
+        - Report Info: Comparison of all UAE tax types. -> Goal: Compare/Inform. -> Viz: Horizontal Bar Chart. -> Interaction: Hover tooltips for details. -> Justification: A bar chart provides a quick, intuitive visual comparison of rates, which is more effective than a simple table. -> Library: Chart.js (Canvas).
+        - Report Info: The strategic shift from a 'no-tax' to a 'low-tax' model over time. -> Goal: Show Change. -> Viz: A simple, clean timeline. -> Interaction: None, purely informational. -> Justification: A timeline clearly illustrates the phased and strategic nature of the policy changes. -> Method: HTML/Tailwind.
+        - Report Info: The critical AED 1 million turnover threshold for freelancers. -> Goal: Clarify a key rule. -> Viz: A prominent "Key Rule" card. -> Interaction: None, but visually distinct. -> Justification: This is the single most important new rule for a specific user group and must be highlighted unambiguously. -> Method: HTML/Tailwind.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FDFBF7;
+            color: #334155;
+        }
+        .active-nav {
+            background-color: #0D9488;
+            color: #ffffff;
+            font-weight: 700;
+        }
+        .inactive-nav {
+            background-color: #F1F5F9;
+            color: #334155;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 450px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 450px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-6xl">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-800 mb-4">UAE, 개인 소득세를 도입하나요?</h1>
+            <div class="flex justify-center items-center bg-teal-600 text-white rounded-xl p-6 max-w-md mx-auto shadow-lg">
+                <span class="text-6xl md:text-7xl font-extrabold">아니요</span>
+                <div class="ml-6 text-left">
+                    <p class="text-lg md:text-xl font-semibold">개인 소득세 도입 계획은 없습니다.</p>
+                    <p class="text-sm md:text-base mt-1">최근의 세금 정책 변경은 기업을 대상으로 하며, 개인의 급여 소득은 여전히 0% 비과세입니다.</p>
+                </div>
+            </div>
+            <p class="mt-6 text-slate-600 max-w-3xl mx-auto">UAE는 최근 법인세를 도입하는 등 중대한 재정 개혁을 단행했습니다. 이로 인해 많은 분들이 개인 소득세 도입 여부에 대해 궁금해하셨습니다. 이 가이드는 새로운 세금 제도가 각 개인과 기업에 어떤 영향을 미치는지 명확하게 설명해 드립니다.</p>
+        </header>
+
+        <!-- Interactive Navigator -->
+        <nav class="bg-white p-4 rounded-xl shadow-md mb-12 sticky top-4 z-10">
+            <p class="text-center text-lg font-semibold mb-4 text-slate-700">자신에게 해당하는 유형을 선택하여 맞춤형 정보를 확인하세요.</p>
+            <div id="nav-buttons" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <button data-target="employee" class="nav-button text-lg py-3 px-4 rounded-lg transition-all duration-300 font-medium active-nav">
+                    💼 개인 근로자
+                </button>
+                <button data-target="freelancer" class="nav-button text-lg py-3 px-4 rounded-lg transition-all duration-300 font-medium inactive-nav">
+                    ✍️ 프리랜서 / 개인 사업자
+                </button>
+                <button data-target="corporation" class="nav-button text-lg py-3 px-4 rounded-lg transition-all duration-300 font-medium inactive-nav">
+                    🏢 기업 / 투자자
+                </button>
+            </div>
+        </nav>
+
+        <main id="main-content">
+            <!-- Section for Employees -->
+            <section id="employee" class="content-section active">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-teal-700 mb-4">개인 근로자: 변화 없음</h2>
+                    <p class="text-slate-600 mb-6 text-lg">일반적인 고용 관계에 있는 근로자라면 안심하셔도 좋습니다. UAE의 새로운 세금 정책은 당신의 급여 소득에 아무런 영향을 미치지 않습니다. 이전과 동일하게 100% 비과세 혜택이 유지됩니다.</p>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-emerald-50 p-6 rounded-xl border border-emerald-200">
+                            <h3 class="font-bold text-xl text-emerald-800 mb-2">✅ 핵심 요약</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li>급여 소득: <span class="font-semibold text-emerald-700">100% 비과세 유지</span></li>
+                                <li>개인 투자 소득 (부동산, 주식 등): 비과세</li>
+                                <li>사회보장 기여금: 외국인 거주자는 면제</li>
+                                <li>새로운 법인세: 적용 대상 아님</li>
+                            </ul>
+                        </div>
+                        <div class="bg-sky-50 p-6 rounded-xl border border-sky-200">
+                            <h3 class="font-bold text-xl text-sky-800 mb-2">💡 알아두어야 할 점</h3>
+                            <p class="text-slate-700">UAE에서는 소득세를 내지 않지만, 본국의 세법에 따라 납세 의무가 발생할 수 있습니다. 예를 들어, 미국 시민은 전 세계 소득에 대해 미국 정부에 세금을 신고해야 합니다. 자신의 국적 국가의 세법을 반드시 확인하세요.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section for Freelancers -->
+            <section id="freelancer" class="content-section">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-teal-700 mb-4">프리랜서 / 개인 사업자: 새로운 기준 확인</h2>
+                    <p class="text-slate-600 mb-6 text-lg">프리랜서, 1인 기업가, 개인 사업자에게는 새로운 법인세 규정이 적용될 수 있습니다. 개인의 급여가 아닌 '사업 활동으로 인한 이익'이 과세 대상이 될 수 있으며, 핵심은 연간 사업 매출(Turnover)입니다.</p>
+                    
+                    <div class="bg-amber-100 border-l-4 border-amber-500 text-amber-800 p-6 rounded-r-lg mb-8 shadow">
+                        <h3 class="font-bold text-2xl mb-2">🚨 핵심 기준: 연간 사업 매출 100만 AED</h3>
+                        <p class="text-lg">개인이 영위하는 사업의 연간 총 매출이 100만 아랍에미리트 디르함(AED)을 초과하는 경우, 법인세 납세자로 등록하고 세금을 납부할 의무가 발생합니다.</p>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-slate-50 p-6 rounded-xl border">
+                            <h3 class="font-bold text-xl text-slate-800 mb-2">📉 연 매출 100만 AED 이하</h3>
+                             <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li>법인세 등록 의무: <span class="font-semibold">없음</span></li>
+                                <li>사업 이익 과세: <span class="font-semibold">없음 (비과세)</span></li>
+                                <li>기존과 동일하게 사업 소득이 비과세됩니다.</li>
+                            </ul>
+                        </div>
+                        <div class="bg-rose-50 p-6 rounded-xl border border-rose-200">
+                            <h3 class="font-bold text-xl text-rose-800 mb-2">📈 연 매출 100만 AED 초과</h3>
+                            <ul class="list-disc list-inside space-y-2 text-slate-700">
+                                <li>법인세 등록 의무: <span class="font-semibold text-rose-700">필수</span></li>
+                                <li>과세 대상: 사업 이익 (매출 - 비용)</li>
+                                <li>세율: 이익 375,000 AED 초과분에 대해 <span class="font-semibold text-rose-700">9%</span></li>
+                                <li><span class="font-semibold">주의:</span> 2025년 3월 31일까지 등록해야 하며, 기한 초과 시 벌금이 부과될 수 있습니다.</li>
+                            </ul>
+                        </div>
+                    </div>
+                     <div class="mt-8 bg-sky-50 p-6 rounded-xl border border-sky-200">
+                        <h3 class="font-bold text-xl text-sky-800 mb-2">💡 실행 권고</h3>
+                        <p class="text-slate-700">연간 매출이 100만 AED에 근접하거나 초과할 것으로 예상된다면, 즉시 회계 전문가와 상담하여 법인세 등록 및 신고 요건을 준비해야 합니다. 개인 소득과 사업 수익의 명확한 구분이 이제 법적으로 매우 중요해졌습니다.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section for Corporations -->
+            <section id="corporation" class="content-section">
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h2 class="text-3xl font-bold text-teal-700 mb-4">기업 / 투자자: 새로운 법인세 체계 이해</h2>
+                    <p class="text-slate-600 mb-6 text-lg">UAE는 2023년 6월 1일 이후 시작되는 회계연도부터 연방 법인세(Corporate Tax)를 도입했습니다. 이는 국제 조세 표준에 부합하고 재정 수입원을 다각화하기 위한 전략적 조치입니다. 동시에, 투자 매력도를 유지하기 위한 여러 비과세 혜택은 여전히 유효합니다.</p>
+                    
+                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                        <div class="bg-slate-50 p-6 rounded-xl border">
+                            <h3 class="font-bold text-xl text-slate-800 mb-2">과세 기준 소득</h3>
+                            <p class="text-3xl font-bold text-slate-900">375,000 AED</p>
+                            <p class="text-slate-600">이 금액까지의 이익은 0% 세율 적용</p>
+                        </div>
+                        <div class="bg-teal-50 p-6 rounded-xl border border-teal-200">
+                            <h3 class="font-bold text-xl text-teal-800 mb-2">표준 법인세율</h3>
+                            <p class="text-3xl font-bold text-teal-900">9%</p>
+                            <p class="text-slate-600">375,000 AED를 초과하는 이익에 적용</p>
+                        </div>
+                        <div class="bg-sky-50 p-6 rounded-xl border border-sky-200 lg:col-span-1 md:col-span-2">
+                            <h3 class="font-bold text-xl text-sky-800 mb-2">글로벌 최저한세 (DMTT)</h3>
+                            <p class="text-3xl font-bold text-sky-900">15%</p>
+                            <p class="text-slate-600">연결 매출 €7.5억 이상 다국적 기업에 적용</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-emerald-50 p-6 rounded-xl border border-emerald-200">
+                        <h3 class="font-bold text-xl text-emerald-800 mb-2">✅ 투자자를 위한 비과세 혜택 유지</h3>
+                        <p class="text-slate-700 mb-4">UAE의 새로운 조세 체계는 여전히 투자 친화적입니다. 다음 항목들은 법인세 과세 대상에서 제외됩니다.</p>
+                        <ul class="list-disc list-inside space-y-2 text-slate-700">
+                            <li><span class="font-semibold">자본 이득 (Capital Gains):</span> 주식 등 투자 자산 매각으로 얻은 이익</li>
+                            <li><span class="font-semibold">배당금 (Dividends):</span> UAE 기업 또는 특정 외국 기업으로부터 받은 배당 소득</li>
+                            <li>자유로운 이익금 본국 송금</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- General Info Section -->
+            <section class="mt-16">
+                 <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-4xl font-bold text-slate-800">UAE 세금 패러다임의 전환</h2>
+                    <p class="mt-4 text-lg text-slate-600 max-w-3xl mx-auto">UAE는 '완전 비과세(No-Tax)' 국가에서 국제 표준을 준수하는 '저세율(Low-Tax)' 비즈니스 허브로 전략적으로 전환하고 있습니다. 이는 재정 안정성을 확보하고 글로벌 경제 시스템에 책임감 있게 참여하기 위함입니다.</p>
+                </div>
+                
+                <div class="chart-container mb-12">
+                    <canvas id="taxComparisonChart"></canvas>
+                </div>
+
+                <div class="bg-white p-6 md:p-8 rounded-2xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-slate-700 mb-6 text-center">주요 세금 정책 도입 타임라인</h3>
+                    <div class="relative">
+                        <!-- Timeline line -->
+                        <div class="absolute left-1/2 top-0 h-full w-0.5 bg-slate-300 -translate-x-1/2"></div>
+                        
+                        <!-- Timeline items -->
+                        <div class="relative flex items-center justify-end md:justify-normal mb-12">
+                            <div class="md:w-1/2 md:pr-8 text-right md:text-right">
+                                <p class="font-bold text-xl text-teal-700">2018년</p>
+                                <h4 class="font-semibold text-lg text-slate-800">부가가치세 (VAT) 도입</h4>
+                                <p class="text-slate-600">대부분의 상품 및 서비스에 5% 세율을 적용하며 현대적 조세 제도의 첫걸음을 내디뎠습니다.</p>
+                            </div>
+                            <div class="absolute left-1/2 w-6 h-6 bg-teal-600 rounded-full border-4 border-white -translate-x-1/2"></div>
+                        </div>
+
+                        <div class="relative flex items-center justify-start md:justify-end mb-12">
+                             <div class="md:w-1/2 md:pl-8 md:text-left text-left">
+                                <p class="font-bold text-xl text-teal-700">2023년</p>
+                                <h4 class="font-semibold text-lg text-slate-800">연방 법인세 (CT) 시행</h4>
+                                <p class="text-slate-600">국제 표준에 맞춰 기업 이익에 9% 세율을 부과하여 재정 수입을 다각화했습니다.</p>
+                            </div>
+                            <div class="absolute left-1/2 w-6 h-6 bg-teal-600 rounded-full border-4 border-white -translate-x-1/2"></div>
+                        </div>
+                        
+                        <div class="relative flex items-center justify-end md:justify-normal">
+                            <div class="md:w-1/2 md:pr-8 text-right md:text-right">
+                                <p class="font-bold text-xl text-teal-700">2025년 (예정)</p>
+                                <h4 class="font-semibold text-lg text-slate-800">국내 최소 추가세 (DMTT) 시행</h4>
+                                <p class="text-slate-600">OECD 필러 2에 따라 대규모 다국적 기업에 최소 15%의 실효세율을 적용합니다.</p>
+                            </div>
+                            <div class="absolute left-1/2 w-6 h-6 bg-teal-600 rounded-full border-4 border-white -translate-x-1/2"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-16 pt-8 border-t border-slate-200">
+            <p class="text-slate-500">본 정보는 일반적인 안내를 위해 제공되었으며, 법률 또는 세무 자문으로 간주될 수 없습니다.</p>
+            <p class="text-slate-500 mt-1">정확한 정보와 자문은 공인된 세무 전문가와 상담하시기 바랍니다.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navButtons = document.querySelectorAll('.nav-button');
+            const contentSections = document.querySelectorAll('.content-section');
+
+            function updateActiveState(targetId) {
+                navButtons.forEach(button => {
+                    if (button.dataset.target === targetId) {
+                        button.classList.remove('inactive-nav');
+                        button.classList.add('active-nav');
+                    } else {
+                        button.classList.remove('active-nav');
+                        button.classList.add('inactive-nav');
+                    }
+                });
+
+                contentSections.forEach(section => {
+                    if (section.id === targetId) {
+                        section.classList.add('active');
+                    } else {
+                        section.classList.remove('active');
+                    }
+                });
+            }
+
+            navButtons.forEach(button => {
+                button.addEventListener('click', function () {
+                    const targetId = this.dataset.target;
+                    updateActiveState(targetId);
+                });
+            });
+
+            // Chart.js implementation
+            const ctx = document.getElementById('taxComparisonChart').getContext('2d');
+            const taxComparisonChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['개인 소득세 (급여)', '법인세 (표준)', '부가가치세 (VAT)', '글로벌 최저한세 (DMTT)'],
+                    datasets: [{
+                        label: '세율 (%)',
+                        data: [0, 9, 5, 15],
+                        backgroundColor: [
+                            'rgba(20, 184, 166, 0.7)', // Teal
+                            'rgba(249, 115, 22, 0.7)',  // Orange
+                            'rgba(59, 130, 246, 0.7)', // Blue
+                            'rgba(139, 92, 246, 0.7)'  // Violet
+                        ],
+                        borderColor: [
+                            'rgba(15, 118, 110, 1)',
+                            'rgba(194, 65, 12, 1)',
+                            'rgba(37, 99, 235, 1)',
+                            'rgba(109, 40, 217, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'UAE의 주요 세금 제도 비교',
+                            font: {
+                                size: 18,
+                                weight: 'bold'
+                            },
+                            padding: {
+                                bottom: 20
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function(context) {
+                                    const tooltips = [
+                                        '모든 개인의 급여 및 개인 투자 소득에 적용됩니다.',
+                                        '과세 소득 AED 37.5만 초과분에 적용됩니다. 연 매출 AED 100만 초과 개인 사업자도 포함됩니다.',
+                                        '대부분의 상품 및 서비스에 대해 최종 소비자가 부담합니다.',
+                                        '글로벌 매출 €7.5억 초과 대규모 다국적 기업에만 적용되는 실효세율입니다.'
+                                    ];
+                                    return tooltips[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '세율 (%)'
+                            }
+                        },
+                        y: {
+                            ticks: {
+                                font: {
+                                    size: 14
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
